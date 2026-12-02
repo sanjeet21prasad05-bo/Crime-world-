@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Crime reports</title>
+
+    <style>
+        /* ==============================
+   BASIC
+================================ */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #020202;
+            color: #ddd;
+            font-family: Arial, Helvetica, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ================= LOADING ================= */
+        #loading {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .loaderText {
+            color: #800000;
+            font-size: 25px;
+            letter-spacing: 7px;
+            animation: flicker 1s infinite;
+        }
+
+        .loaderBar {
+            width: 250px;
+            height: 3px;
+            background: #222;
+            margin-top: 20px;
+        }
+
+        .loaderBar div {
+            width: 0;
+            height: 100%;
+            background: red;
+            animation: load 3s forwards;
+        }
+
+        @keyframes load {
+            to {
+                width: 100%;
+            }
+        }
+
+        @keyframes flicker {
+
+            0%,
+            18%,
+            22%,
+            63%,
+            64%,
+            65%,
+            100% {
+                opacity: 1;
+            }
+
+            20%,
+            62% {
+                opacity: .2;
+            }
+        }
+
+
+        /* ==============================
+   SCAN LINE
+================================ */
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #ff0000;
+            box-shadow: 0 0 15px red;
+            z-index: 9999;
+            animation: scanner 5s linear infinite;
+        }
+
+        @keyframes scanner {
+
+            0% {
+                top: 0;
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                top: 100vh;
+                opacity: 0;
+            }
+        }
+
+        /* ==============================
+   MOVING SKULLS
+================================ */
+
+        .skull {
+            position: fixed;
+            z-index: 0;
+            pointer-events: none;
+            color: #ff0000;
+            font-size: 32px;
+            opacity: .12;
+            animation:
+                skullFloat 15s linear infinite,
+                skullRotate 8s linear infinite;
+        }
+
+        .skull:nth-child(1) {
+            left: 3%;
+            animation-duration: 16s;
+        }
+
+        .skull:nth-child(2) {
+            left: 10%;
+            animation-duration: 20s;
+        }
+
+        .skull:nth-child(3) {
+            left: 18%;
+            animation-duration: 14s;
+        }
+
+        .skull:nth-child(4) {
+            left: 27%;
+            animation-duration: 22s;
+        }
+
+        .skull:nth-child(5) {
+            left: 35%;
+            animation-duration: 18s;
+        }
+
+        .skull:nth-child(6) {
+            left: 44%;
+            animation-duration: 24s;
+        }
+
+        .skull:nth-child(7) {
+            left: 52%;
+            animation-duration: 15s;
+        }
+
+        .skull:nth-child(8) {
+            left: 61%;
+            animation-duration: 21s;
+        }
+
+        .skull:nth-child(9) {
+            left: 69%;
+            animation-duration: 17s;
+        }
+
+        .skull:nth-child(10) {
+            left: 77%;
+            animation-duration: 23s;
+        }
+
+        .skull:nth-child(11) {
+            left: 85%;
+            animation-duration: 19s;
+        }
+
+        .skull:nth-child(12) {
+            left: 92%;
+            animation-duration: 16s;
+        }
+
+        .skull:nth-child(13) {
+            left: 23%;
+            animation-duration: 26s;
+        }
+
+        .skull:nth-child(14) {
+            left: 73%;
+            animation-duration: 25s;
+        }
+
+        .skull:nth-child(15) {
+            left: 47%;
+            animation-duration: 27s;
+        }
+
+        @keyframes skullFloat {
+
+            0% {
+                top: 110vh;
+            }
+
+            100% {
+                top: -15vh;
+            }
+        }
+
+        @keyframes skullRotate {
+
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ==============================
+   HERO
+================================ */
+
+        .hero {
+
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background:
+                linear-gradient(rgba(0, 0, 0, .88),
+                    rgba(40, 0, 0, .85)),
+                url("https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1800&q=85");
+            background-size: cover;
+            background-position: center;
+
+        }
+
+        .hero-content {
+            width: 90%;
+            max-width: 1000px;
+        }
+
+        .system {
+            color: #ff0000;
+            letter-spacing: 5px;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .logo {
+            font-size: 90px;
+            letter-spacing: 20px;
+            color: #fff;
+            text-shadow:
+                0 0 5px white,
+                0 0 15px red,
+                0 0 35px red,
+                0 0 80px darkred;
+            animation: flicker 3s infinite;
+        }
+
+        @keyframes flicker {
+
+            0%,
+            18%,
+            22%,
+            63%,
+            64%,
+            65%,
+            100% {
+                opacity: 1;
+            }
+
+            20%,
+            62% {
+                opacity: .3;
+            }
+        }
+
+        .hero p {
+            margin: 25px auto;
+            max-width: 700px;
+            color: #999;
+            line-height: 1.8;
+        }
+
+        .access {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 16px 40px;
+            border: 1px solid red;
+            color: red;
+            text-decoration: none;
+            letter-spacing: 4px;
+            background: #050000;
+            box-shadow:
+                inset 0 0 15px rgba(255, 0, 0, .2),
+                0 0 20px rgba(255, 0, 0, .3);
+            transition: .4s;
+        }
+
+        .access:hover {
+            background: red;
+            color: #000;
+            box-shadow: 0 0 50px red;
+        }
+
+        /* ==============================
+   NAV
+================================ */
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 500;
+            background: #030303;
+            border-top: 1px solid #300000;
+            border-bottom: 1px solid #700000;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav a {
+            color: #777;
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 13px;
+            letter-spacing: 2px;
+            transition: .3s;
+        }
+
+        nav a:hover {
+            color: red;
+            text-shadow: 0 0 15px red;
+        }
+
+        /* ==============================
+   MAIN
+================================ */
+
+        main {
+            position: relative;
+            z-index: 2;
+        }
+
+        section {
+            padding: 90px 7%;
+            border-bottom: 1px solid #180000;
+        }
+
+        .section-code {
+            color: #500000;
+            font-size: 12px;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+        }
+
+        .title {
+            font-size: 42px;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+
+        .title span {
+            color: red;
+        }
+
+        .subtitle {
+            color: #777;
+            max-width: 800px;
+            line-height: 1.8;
+            margin-bottom: 45px;
+        }
+
+        /* ==============================
+   STATUS PANEL
+================================ */
+
+        .status-panel {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 70px;
+        }
+
+        .status {
+            padding: 22px;
+            background: #070707;
+            border: 1px solid #300000;
+        }
+
+        .status small {
+            color: #555;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .status strong {
+            color: red;
+            font-size: 20px;
+        }
+
+        /* ==============================
+   SEARCH
+================================ */
+
+        .search-box {
+            margin-bottom: 40px;
+        }
+
+        .search-box input {
+            width: 100%;
+            max-width: 700px;
+            padding: 18px;
+            background: #050505;
+            border: 1px solid #500000;
+            outline: none;
+            color: white;
+            font-size: 16px;
+        }
+
+        .search-box input:focus {
+            border-color: red;
+            box-shadow: 0 0 20px rgba(255, 0, 0, .2);
+        }
+
+        /* ==============================
+   CARDS
+================================ */
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(270px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: #070707;
+            border: 1px solid #280000;
+            transition: .4s;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: red;
+            box-shadow:
+                0 0 25px rgba(255, 0, 0, .3);
+        }
+
+        .card-image {
+            height: 210px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter:
+                grayscale(40%) brightness(.55) contrast(1.3);
+            transition: .5s;
+        }
+
+        .card:hover img {
+            transform: scale(1.1);
+            filter:
+                grayscale(0%) brightness(.8) contrast(1.3);
+        }
+
+        .classification {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 6px 10px;
+            background: #900000;
+            color: white;
+            font-size: 10px;
+            letter-spacing: 2px;
+        }
+
+        .card-body {
+            padding: 23px;
+        }
+
+        .card-body h3 {
+            color: #fff;
+            margin-bottom: 12px;
+            font-size: 22px;
+        }
+
+        .card-body p {
+            color: #777;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .card-footer {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #200000;
+            color: red;
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+
+        /* ==============================
+   LOCATION MAP
+================================ */
+
+        .map {
+            min-height: 400px;
+            position: relative;
+            border: 1px solid #450000;
+            background:
+                linear-gradient(90deg,
+                    transparent 49%,
+                    #220000 50%,
+                    transparent 51%),
+                linear-gradient(transparent 49%,
+                    #220000 50%,
+                    transparent 51%);
+            background-size: 80px 80px;
+            overflow: hidden;
+        }
+
+        .map::before {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border: 1px solid red;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow:
+                0 0 30px rgba(255, 0, 0, .2),
+                inset 0 0 30px rgba(255, 0, 0, .1);
+        }
+
+        .map-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: red;
+            font-size: 35px;
+            text-shadow: 0 0 20px red;
+        }
+
+        .location-pin {
+            position: absolute;
+            color: red;
+            cursor: pointer;
+            text-shadow: 0 0 10px red;
+        }
+
+        .pin1 {
+            top: 20%;
+            left: 25%;
+        }
+
+        .pin2 {
+            top: 30%;
+            right: 20%;
+        }
+
+        .pin3 {
+            bottom: 20%;
+            left: 35%;
+        }
+
+        .pin4 {
+            bottom: 25%;
+            right: 30%;
+        }
+
+        .pin5 {
+            top: 60%;
+            left: 15%;
+        }
+
+        /* ==============================
+   SECRET FILE
+================================ */
+
+        .secret {
+            padding: 40px;
+            border: 1px solid #600000;
+            background:
+                repeating-linear-gradient(0deg,
+                    #080000,
+                    #080000 2px,
+                    #050000 2px,
+                    #050000 4px);
+            text-align: center;
+        }
+
+        .secret h3 {
+            color: red;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .secret button {
+            padding: 13px 30px;
+            background: #120000;
+            border: 1px solid red;
+            color: red;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .secret button:hover {
+            background: red;
+            color: #000;
+        }
+
+        #secretMessage {
+            display: none;
+            margin-top: 25px;
+            color: #aaa;
+            line-height: 1.8;
+        }
+
+        /* CASE FILE BUTTONS */
+        .case-file-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: min(100%, 340px);
+            min-height: 48px;
+            margin: 10px 8px 0 !important;
+            padding: 14px 18px !important;
+            background: linear-gradient(135deg, #160000, #050000) !important;
+            border: 1px solid #a00000 !important;
+            color: #ff3333 !important;
+            font: inherit;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: background .25s, color .25s, box-shadow .25s, transform .25s;
+        }
+
+        .case-file-btn:hover,
+        .case-file-btn:focus-visible {
+            background: #e00000 !important;
+            color: #050000 !important;
+            box-shadow: 0 0 22px rgba(255, 0, 0, .45);
+            transform: translateY(-2px);
+            outline: none;
+        }
+
+        .case-icon {
+            font-size: 18px;
+        }
+
+        #caseFileResult {
+            display: none;
+            margin: 24px auto 0;
+            max-width: 850px;
+            padding: 24px;
+            text-align: center;
+            border: 1px solid #850000;
+            background: rgba(12, 0, 0, .95);
+            box-shadow: inset 0 0 24px rgba(255, 0, 0, .07), 0 0 20px rgba(255, 0, 0, .1);
+        }
+
+        #caseFileResult h4 {
+            color: #ff3333;
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+        }
+
+        #caseFileResult p {
+            color: #aaa;
+            line-height: 1.8;
+            margin: 8px 0;
+        }
+
+        #caseFileResult strong {
+            color: #eee;
+        }
+
+        @media (max-width: 700px) {
+            .case-file-btn {
+                width: 100%;
+                margin: 10px 0 0 !important;
+            }
+
+            #caseFileResult {
+                padding: 18px;
+            }
+        }
+
+        #secretMessage {
+            display: none;
+            margin-top: 25px;
+            color: #aaa;
+            line-height: 1.8;
+        }
+
+        /* ==============================
+   WARNING
+================================ */
+
+        .warning {
+            text-align: center;
+            padding: 80px 20px;
+            background:
+                radial-gradient(circle,
+                    #420000,
+                    #020202 70%);
+        }
+
+        .warning h2 {
+            color: red;
+            font-size: 36px;
+            text-shadow: 0 0 20px red;
+        }
+
+        /* ==============================
+   FOOTER
+================================ */
+
+        footer {
+            padding: 40px;
+            text-align: center;
+            background: #010101;
+            color: #444;
+        }
+
+        footer span {
+            color: red;
+        }
+
+        /* ==============================
+   MOBILE
+================================ */
+
+        @media(max-width:700px) {
+            .logo {
+                font-size: 43px;
+                letter-spacing: 8px;
+            }
+
+            nav a {
+                display: inline-block;
+                margin: 7px;
+                font-size: 10px;
+            }
+
+            section {
+                padding: 65px 5%;
+            }
+
+            .title {
+                font-size: 31px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOADING -->
+
+    <div id="loading">
+
+        <div class="loaderText">
+            LOADING...
+        </div>
+
+        <div class="loaderBar">
+            <div></div>
+        </div>
+
+    </div>
+
+    <!-- MOVING SKULLS -->
+    <div class="skull">💀</div>
+    <div class="skull">☠️</div>
+    <div class="skull">💀</div>
+    <div class="skull">☠️</div>
+    <div class="skull">💀</div>
+    <div class="skull">☠️</div>
+    <div class="skull">💀</div>
+
+    <!-- HERO -->
+    <header class="hero" id="home">
+        <div class="hero-content">
+            <div class="system">
+                SYSTEM STATUS // UNKNOWN
+            </div>
+
+            <h1 class="logo">
+                WHITE ELEPHANT
+            </h1>
+
+            <p style="color:red;letter-spacing:5px;">
+                THESE IS SOME DARK DATABASE
+            </p>
+
+            <p>
+                “This platform contains various types of information,
+                including information about cities, forests,
+                hospitals, and other locations or facilities.”
+            </p>
+
+            <a href="#database" class="access">
+                ACCESS DATABASE
+            </a>
+        </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <a href="#home">HOME</a>
+        <a href="#database">DATABASE</a>
+        <a href="#locations">LOCATIONS</a>
+        <a href="#map">MAP</a>
+        <a href="#secret">SECRET FILE</a>
+    </nav>
+
+    <main>
+        <!-- DATABASE -->
+        <section id="database">
+
+            <div class="section-code">
+                DATABASE / 001
+            </div>
+
+            <h2 class="title">
+                CLASSIFIED <span>ENTITIES</span>
+            </h2>
+
+            <p class="subtitle">
+                The following fictional entities have been recorded inside
+                these website.
+            </p>
+
+            <!-- STATUS -->
+            <div class="status-panel">
+
+                <div class="status">
+                    <small>CITY INFORMATION</small>
+                    <strong>FILE NUMBER 247</strong>
+                </div>
+
+                <div class="status">
+                    <small>HOSPITAL INFORMATION</small>
+                    <strong>FILE NUMBER 948</strong>
+                </div>
+
+                <div class="status">
+                    <small>FOREST INFORMATION</small>
+                    <strong>FILE NUMBER 589</strong>
+                </div>
+
+                <div class="status">
+                    <small>KABRISTAN</small>
+                    <strong>FILE NUMBER 734</strong>
+                </div>
+            </div>
+
+            <!-- SEARCH -->
+            <div class="search-box">
+                <input type="text" id="search" placeholder="Search entity...">
+            </div>
+
+            <div class="grid" id="entityGrid">
+
+                <div class="card entity">
+
+                    <div class="card-image">
+
+                        <img
+                            src="https://images.unsplash.com/photo-1533130061792-64b345e4a833?auto=format&fit=crop&w=900&q=85">
+
+                        <div class="classification">
+                            CLASSIFIED
+                        </div>
+
+                    </div>
+
+                    <div class="card-body">
+                        <h3>The Shadow</h3>
+                        <p>
+                            A fictional dark entity reported in abandoned buildings.
+                            It is usually described as a human-shaped shadow with no visible face.
+                        </p>
+
+                        <div class="card-footer">
+                            THREAT LEVEL: HIGH
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card entity">
+                    <div class="card-image">
+                        <img
+                            src="https://images.unsplash.com/photo-1509248961158-e54f6934749c?auto=format&fit=crop&w=900&q=85">
+
+                        <div class="classification">
+                            UNKNOWN
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <h3>The Watcher</h3>
+
+                        <p>
+                            A fictional creature believed to observe people from distant windows
+                            before disappearing into darkness.
+                        </p>
+
+                        <div class="card-footer">
+                            THREAT LEVEL: EXTREME
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="card entity">
+                    <div class="card-image">
+                        <img
+                            src="https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=900&q=85">
+
+                        <div class="classification">
+                            FOREST
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+
+                        <h3>The Forest Beast</h3>
+
+                        <p>
+                            An imaginary monster said to hide deep inside forests where sunlight
+                            rarely reaches the ground.
+                        </p>
+
+                        <div class="card-footer">
+                            THREAT LEVEL: HIGH
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card entity">
+                    <div class="card-image">
+                        <img
+                            src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=85">
+
+                        <div class="classification">
+                            UNKNOWN
+                        </div>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <h3>The Hideout</h3>
+
+                        <p>
+                            A fictional apparition whose face is never visible in photographs.
+                            Its identity remains completely unknown.
+                        </p>
+
+                        <div class="card-footer">
+                            THREAT LEVEL: UNKNOWN
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOCATIONS -->
+        <section id="locations">
+            <div class="section-code">
+                LOCATION DATABASE / 002
+            </div>
+
+            <h2 class="title">
+                FORBIDDEN <span>LOCATIONS</span>
+            </h2>
+
+            <p class="subtitle">
+                Five fictional locations have been marked as restricted areas.
+                Each location contains its own mysteries.
+            </p>
+
+            <div class="grid">
+
+                <!-- CITY -->
+                <div class="card">
+
+                    <div class="card-image">
+
+                        <img
+                            src="https:// encrypted-tbn0.gstatic.com/images?q=tbn:AN…Q6fIvLHLOwDkE4PaNa6C6DD1tbawMOJJQdcrNtR9Kkcg&s=10">
+
+                        <div class="classification">
+                            CITY
+                        </div>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <h3>Dead City</h3>
+
+                        <p>
+                            A fictional abandoned city with empty streets, broken buildings
+                            and mysterious red lights appearing after midnight.
+                        </p>
+
+                        <div class="card-footer">
+                            LOCATION: UNKNOWN
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- VILLAGE -->
+                <div class="card">
+
+                    <div class="card-image">
+
+                        <img
+                            src="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1000&q=85">
+
+                        <div class="classification">
+                            VILLAGE
+                        </div>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <h3>Forgotten Village</h3>
+
+                        <p>
+                            A fictional village hidden behind thick fog. Abandoned houses line
+                            the road and no residents are seen after sunset.
+                        </p>
+
+                        <div class="card-footer">
+                            STATUS: ABANDONED
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- HOSPITAL -->
+                <div class="card">
+
+                    <div class="card-image">
+
+                        <img
+                            src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1000&q=85">
+
+                        <div class="classification">
+                            HOSPITAL
+                        </div>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <h3>Silent Hospital</h3>
+
+                        <p>
+                            A fictional abandoned hospital containing dark corridors,
+                            empty wards and forgotten rooms.
+                        </p>
+
+                        <div class="card-footer">
+                            STATUS: RESTRICTED
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- FOREST -->
+                <div class="card">
+
+                    <div class="card-image">
+
+                        <img
+                            src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1000&q=85">
+
+                        <div class="classification">
+                            FOREST
+                        </div>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <h3>Black Forest</h3>
+
+                        <p>
+                            An ancient fictional forest where thick trees block the moonlight
+                            and strange sounds are reported at night.
+                        </p>
+
+                        <div class="card-footer">
+                            DANGER: EXTREME
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- KABRISTAN -->
+                <div class="card">
+
+                    <div class="card-image">
+
+                        <img
+                            src="https://images.unsplash.com/photo-1509909756405-be0199881695?auto=format&fit=crop&w=1000&q=85">
+
+                        <div class="classification">
+                            CEMETERY
+                        </div>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <h3>Ancient Kabristan</h3>
+
+                        <p>
+                            A fictional graveyard surrounded by old trees, broken walls and
+                            thick nighttime fog.
+                        </p>
+
+                        <div class="card-footer">
+                            ACCESS: FORBIDDEN
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- EXTRA LOCATION -->
+                <div class="card">
+
+                    <div class="card-image">
+
+                        <img
+                            src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1000&q=85">
+
+                        <div class="classification">
+                            UNKNOWN
+                        </div>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <h3>Sector 13</h3>
+
+                        <p>
+                            A fictional location that does not appear on any official map.
+                            Its coordinates remain classified.
+                        </p>
+
+                        <div class="card-footer">
+                            FILE: ███████
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAP -->
+        <section id="map">
+
+            <div class="section-code">
+                LOCATION TRACKER / 003
+            </div>
+
+            <h2 class="title">
+                DARK <span>MAP</span>
+            </h2>
+
+            <p class="subtitle">
+                The following map represents fictional locations inside the
+                Aparichit universe.
+            </p>
+
+            <div class="map">
+
+                <div class="map-center">
+                    ☠
+                </div>
+
+                <div class="location-pin pin1">
+                    📍 CITY
+                </div>
+
+                <div class="location-pin pin2">
+                    📍 HOSPITAL
+                </div>
+
+                <div class="location-pin pin3">
+                    📍 FOREST
+                </div>
+
+                <div class="location-pin pin4">
+                    📍 KABRISTAN
+                </div>
+
+                <div class="location-pin pin5">
+                    📍 VILLAGE
+                </div>
+            </div>
+        </section>
+
+        <!-- SECRET FILE -->
+        <section id="secret">
+
+            <div class="section-code">
+                RESTRICTED FILES / 186
+            </div>
+
+            <h2 class="title">
+                <span>RESTRICTED</span> FILES
+            </h2>
+
+            <div class="secret">
+
+                <h3>
+                    ⚠ ACCESS RESTRICTED FILES OF CITY ⚠
+                </h3>
+
+                <p>
+                    This file contains information that has been classified by the
+                    Aparichit database.
+                </p>
+
+                <button onclick="openSecret()">
+                    OPEN CRIME REPORTS
+                </button>
+
+                <div id="secretMessage">
+
+                    <p>
+                        THESE IS PROPER WAY TO ACCESS ALL FILES...
+                    </p>
+
+                    <p>
+                        The database detected an unknown entity at an unidentified
+                        location. The entity has no registered name, no known origin,
+                        and no confirmed photograph.
+                    </p>
+
+                    <button type="button" class="case-file-btn" onclick="openCaseFile('city')">
+                        <span class="case-icon">▣</span> OPEN CITY CASE FILE
+                    </button>
+
+                    <br>
+
+                    <button type="button" class="case-file-btn" onclick="openCaseFile('hospital')">
+                        <span class="case-icon">▣</span> OPEN HOSPITAL CASE FILE
+                    </button>
+
+                    <br>
+
+                    <button type="button" class="case-file-btn" onclick="openCaseFile('forest')">
+                        <span class="case-icon">▣</span> OPEN FOREST CASE FILE
+                    </button>
+
+                    <br>
+
+                    <button type="button" class="case-file-btn" onclick="openCaseFile('kabristan')">
+                        <span class="case-icon">▣</span> OPEN KABRISTAN CASE FILE
+                    </button>
+
+                    <br>
+                    <br>
+
+                    <p style="color:red;">
+                        WARNING: ENTITY STATUS = ACTIVE
+                    </p>
+
+                    <div id="caseFileResult" role="region" aria-live="polite">
+                        <h4 id="caseFileTitle">CASE FILE</h4>
+                        <div id="caseFileDetails"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WARNING -->
+        <div class="warning">
+
+            <h2>
+                ☠ THESE IS FULL REPORT OF ALL CRIMES ☠
+            </h2>
+
+            <p style="margin-top:20px;color:#777;">
+                // DATABASE OF CRIME REPORT
+            </p>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>
+            © 2026 <span>WHITE ELEPHANT</span> // DATABASE OF CRIME
+        </p>
+
+        <p style="margin-top:10px;">
+            FICTIONAL CRIME REPORTS
+        </p>
+    </footer>
+
+    <script>
+
+        /* ================= LOADING ================= */
+        window.addEventListener(
+            "load",
+            function () {
+
+                setTimeout(function () {
+
+                    document.getElementById(
+                        "loading"
+                    ).style.display = "none";
+
+                }, 3200);
+            });
+
+        /* ==============================
+           SEARCH SYSTEM
+        ================================ */
+        const searchBox =
+            document.getElementById("search");
+
+        const entities =
+            document.querySelectorAll(".entity");
+
+        searchBox.addEventListener("input", function () {
+
+            const value =
+                this.value.toLowerCase();
+
+            entities.forEach(function (card) {
+
+                const text =
+                    card.innerText.toLowerCase();
+
+                if (text.includes(value)) {
+
+                    card.style.display = "block";
+
+                } else {
+
+                    card.style.display = "none";
+
+                }
+            });
+        });
+
+        /* ==============================
+           SECRET FILE
+        ================================ */
+        function openSecret() {
+            const message =
+                document.getElementById("secretMessage");
+
+            if (message.style.display === "block") {
+
+                message.style.display = "none";
+
+            } else {
+                message.style.display = "block";
+            }
+        }
+
+        /* ==============================
+           CASE FILE REPORTS
+        ================================ */
+        function openCaseFile(type) {
+            const reports = {
+                city: {
+                    title: " CASE FILE 247 // DEAD CITY CASE",
+                    status: " ABANDONED",
+                    location: " Unidentified red zone",
+                    threat: " EXTREME",
+                    summary: " Dead City is a forgotten place where the streets remain empty and the buildings stand in complete darkness.No residents have been seen for years, and all communication signals disappear near the city limits. According to the archived reports, strange lights appear in abandoned windows after midnight.Mysterious footsteps have been heard in empty streets, but no living person has been found. Every investigation has ended without a clear explanation.The origin of the incidents remains unknown.",
+                    evidence: " - No confirmed human activity. - Unidentified sounds detected after midnight. - Communication signals frequently interrupted. - Unknown figures reported near abandoned buildings.",
+                    warning: " Do not enter Dead City after sunset.Once inside, finding your way back may become impossible."
+                },
+
+                hospital: {
+                    title: " CASE FILE 948 // SILENT HOSPITAL",
+                    status: " RESTRICTED",
+                    location: " Unidentified Hospital area",
+                    summary: " The Silent Hospital is an abandoned medical facility surrounded by mystery and fear.The building was reportedly closed after a series of unexplained incidents, leaving behind empty wards, damaged medical equipment, and forgotten patient records. According to fictional archived reports, strange noises can be heard coming from locked rooms late at night.Lights sometimes flicker in corridors where the electricity supply has been disconnected.Some visitors claim to have seen unidentified figures moving behind the windows. Investigators have been unable to determine the origin of these unusual events.Several rooms remain unexplored, and the hospital's final operational records are missing.",
+                    evidence: " - Unidentified sounds reported inside empty wards. - Lights observed in sealed sections of the building. - Medical records missing from the archive. - Unknown figures reportedly seen in upper - floor windows. - The cause of the hospital's closure remains unconfirmed.",
+                    warning: " Do not enter the abandoned facility without proper authorization.Several areas are structurally unsafe, and the reported incidents remain unexplained."
+                },
+
+                forest: {
+                    title: " CASE FILE 589 // BLACK FOREST",
+                    status: " RESTRICTED",
+                    location: " Unidentified forest region",
+                    summary: " The Black Forest is a mysterious, isolated woodland surrounded by thick trees and permanent darkness.According to fictional archived reports, several explorers have disappeared after entering its deepest areas, and their last known locations remain unidentified. Witnesses claim to have heard strange voices coming from deep within the forest, even when no one was nearby.Unusual shadows have been reported moving between the trees, disappearing whenever search teams approach them. Investigators have discovered abandoned campsites, unusual footprints, and damaged equipment along several forest trails.However, no reliable explanation has been found for these mysterious observations. The deeper regions remain unexplored due to poor visibility, difficult terrain, and unexplained disturbances reported during nighttime investigations.",
+                    evidence: " - Unidentified footprints discovered near abandoned campsites. - Strange sounds reported after midnight. - Unknown shadows observed between the trees. - Missing equipment found along restricted trails. - Several investigation records remain incomplete.",
+                    warning: " Avoid entering the restricted forest alone, especially after sunset.Poor visibility, dangerous terrain, and unpredictable wildlife can pose serious risks."
+
+                },
+
+                kabristan: {
+                    title: " CASE FILE 734 // ANCIENT KABRISTAN",
+                    status: " ACCESS RESTRICTED",
+                    location: " Unidentified cemetery",
+                    summary: " The Ancient Kabristan is a forgotten graveyard surrounded by old trees, broken walls, and thick nighttime fog.According to fictional archived reports, the cemetery has remained abandoned for decades, and several of its oldest graves have no names or identifiable records. Witnesses claim to have seen mysterious lights moving between the graves after midnight.Strange sounds have reportedly been heard near the oldest section of the cemetery, even when the surrounding area appears completely empty. Investigators have discovered damaged tombstones, unusual markings on several graves, and footprints along pathways where no recent visitors were expected.However, the origin of these observations remains unknown. The oldest section of the cemetery has not been fully investigated.Several historical records are missing, leaving the identities of some buried individuals uncertain.",
+                    evidence: " - Unidentified lights reported between graves after midnight. - Strange sounds heard near the oldest cemetery section. - Damaged tombstones discovered during inspections. - Unusual markings found on several grave surfaces. - Historical burial records remain incomplete.",
+                    warning: " Avoid entering restricted cemetery areas at night.Poor visibility, unstable ground, and damaged structures may pose serious risks."
+
+                }
+            };
+            const report = reports[type];
+            if (!report) return;
+            document.getElementById("caseFileTitle").textContent = report.title;
+            const details = document.getElementById("caseFileDetails");
+            details.replaceChildren();
+            [["STATUS", report.status], ["LOCATION", report.location], ["CASE SUMMARY", report.summary], ["RECORDED EVIDENCE", report.evidence], ["NOTICE", report.warning]].forEach(function (item) {
+                const p = document.createElement("p");
+                const strong = document.createElement("strong");
+                strong.textContent = item[0] + ": ";
+                p.appendChild(strong);
+                p.appendChild(document.createTextNode(item[1]));
+                details.appendChild(p);
+            });
+            const result = document.getElementById("caseFileResult");
+            result.style.display = "block";
+            result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        /* ==============================
+           RANDOM RED FLASH
+        ================================ */
+        setInterval(function () {
+            if (Math.random() > .88) {
+                document.body.style.boxShadow =
+                    "inset 0 0 100px rgba(255,0,0,.15)";
+                setTimeout(function () {
+                    document.body.style.boxShadow = "none";
+                }, 150);
+            }
+        }, 1500);
+    </script>
+</body>
+</html>
